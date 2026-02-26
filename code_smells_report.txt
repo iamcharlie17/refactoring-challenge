@@ -1,0 +1,38 @@
+Code Smells
+===========
+
+1. God Class / Large Class
+Location: SystemFlowRunner
+Description: This class controls the entire system flow, handles inputs, routing, and directly instantiates many objects. It does too many things and has too many responsibilities.
+
+2. Violation of Single Responsibility Principle (SRP) / UI Logic in Domain Models
+Location: ShoppingCart, Invoice, persons.Person, vehicles.Vehicle, system.SystemDatabase
+Description: Domain models and database classes contain console input/output logic (Scanner and System.out.print). Methods like printInvoice(), addItem(), showInventory(), and even the default constructors of Person and Vehicle directly interact with the console, mixing presentation logic with business logic and data access.
+
+3. I/O in Constructors / Constructors doing too much
+Location: Invoice, persons.Person, vehicles.Vehicle
+Description: The constructors for these classes trigger interactive console prompts to gather data (e.g., calling takePayment() in Invoice or setName() in Person). Constructors should only initialize object state; doing interactive I/O prevents programmatic instantiation and makes the code untestable.
+
+4. Duplicate Code
+Location: system.DataStore, Across multiple classes
+Description: 
+- In DataStore, the file serialization/deserialization logic is copy-pasted four times for buyers, sellers, vehicles, and invoices. This could easily be refactored into a single generic method.
+- Scanner scanner = new Scanner(System.in); is instantiated repeatedly in almost every method across the project.
+
+5. Long Methods & Switch Statements / Long If-Else Chains
+Location: SystemFlowRunner
+Description: Methods like run(), addCar(), and createOrder() are very long and contain extensive if-else if chains based on magic numbers (e.g., if (vehicleType == 1) ...). This violates the Open/Closed Principle; adding a new vehicle type requires modifying these long if-else blocks. Polymorphism or a Command pattern should be used instead.
+
+6. High Coupling
+Location: SystemFlowRunner, ShoppingCart
+Description: 
+- SystemFlowRunner is tightly coupled to concrete vehicle subclasses and database singleton.
+- ShoppingCart fetches its own dependency (SystemDatabase.getInstance()) directly rather than having it injected, tightly coupling the cart to the database.
+
+7. Magic Numbers
+Location: SystemFlowRunner, MainMenu
+Description: Menu options and vehicle types are represented by hardcoded integers (1, 2, 3...) scattered throughout the code without constant definitions or enums, making the code harder to read and maintain.
+
+8. Singleton Pattern Abuse
+Location: system.SystemDatabase
+Description: The SystemDatabase acts as a global singleton state. While convenient, it tightly couples classes that use it and hides dependencies, making unit testing difficult.
